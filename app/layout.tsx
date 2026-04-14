@@ -5,6 +5,7 @@ import { AuthProvider } from "@/contexts/auth-context";
 import { FontProvider } from "@/contexts/font-context";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter, Manrope } from "next/font/google";
+import Script from "next/script";
 import NextToploader from "nextjs-toploader";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.css";
@@ -45,7 +46,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="font-inter" suppressHydrationWarning>
       <head>
-        <script
+        <Script
+          id="font-preference"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               (function() {

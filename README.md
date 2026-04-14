@@ -27,6 +27,18 @@ cp .env.example .env
 
 Then update `.env` with your values.
 
+For R2-backed uploads, also configure:
+
+```bash
+R2_ACCOUNT_ID=your-cloudflare-account-id
+R2_ACCESS_KEY_ID=your-r2-access-key-id
+R2_SECRET_ACCESS_KEY=your-r2-secret-access-key
+R2_BUCKET=your-r2-bucket-name
+R2_PUBLIC_BASE_URL=https://your-bucket.your-subdomain.r2.dev
+```
+
+`R2_PUBLIC_BASE_URL` should point to the official public `r2.dev` URL for the bucket until you attach a custom domain.
+
 ### 4. Set up database
 
 ```bash

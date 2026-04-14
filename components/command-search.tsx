@@ -26,7 +26,7 @@ import {
   IconUserOff,
   IconUsers,
 } from "@tabler/icons-react";
-import { KanbanIcon, MailIcon, Search } from "lucide-react";
+import { Images, KanbanIcon, MailIcon, Package2, Search } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
@@ -76,6 +76,18 @@ const searchItems: SearchItem[] = [
     url: "/payment-transactions",
     group: "Dashboards",
     icon: IconArrowsExchange,
+  },
+  {
+    title: "产品列表",
+    url: "/product-management/products",
+    group: "产品管理",
+    icon: Package2,
+  },
+  {
+    title: "素材库",
+    url: "/product-management/assets",
+    group: "产品管理",
+    icon: Images,
   },
 
   { title: "Mail", url: "/mail", group: "Apps", icon: MailIcon },
