@@ -35,6 +35,7 @@ type NavItem = NavCollapsible | NavLink;
 
 interface NavGroup {
   title: string;
+  icon?: React.ElementType;
   items: NavItem[];
 }
 

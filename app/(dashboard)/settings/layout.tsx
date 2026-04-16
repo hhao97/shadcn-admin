@@ -11,7 +11,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import { Bell, Monitor, Palette, UserCog, Wrench } from "lucide-react";
+import { Bell, CreditCard, Monitor, Palette, UserCog, Wrench } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -35,6 +35,11 @@ const sidebarNavItems = [
     title: "Notifications",
     href: "/settings/notifications",
     icon: Bell,
+  },
+  {
+    title: "Billing",
+    href: "/settings/billing",
+    icon: CreditCard,
   },
   {
     title: "Display",

@@ -1,9 +1,17 @@
 import {
+  buildProductImagePrompt,
+  type ProductImagePromptInput,
+} from "@/features/product-image-sets/lib/prompt";
+import {
   MODEL_ENDPOINT_MAP,
+  PRODUCT_IMAGE_TYPE_MAP,
   MODEL_PROVIDER_NAME_MAP,
   type ProductAspectRatio,
   type ProductImageModelId,
+  type ProductImageTypeId,
 } from "@/features/product-image-sets/lib/config";
+import { createAssetRecord } from "@/lib/assets";
+import { attachAssetToProductImageSetTask } from "@/lib/product-image-set-tasks";
 import {
   getR2ObjectBase64Data,
   uploadDataUrlToR2,
@@ -26,8 +34,23 @@ const referenceImageSchema = z
 
 const requestSchema = z.object({
   model: z.enum(["nano-banana-3.1-flash", "nano-banana-2-pro"]),
+  typeId: z.enum([
+    "selling-point",
+    "white-background",
+    "scene",
+    "close-up",
+    "close-up-white",
+  ]),
   aspectRatio: z.enum(["1:1", "2:3", "3:4", "3:2"]),
-  prompt: z.string().min(1),
+  countIndex: z.number().int().positive(),
+  totalCount: z.number().int().positive(),
+  taskId: z.string().uuid().optional(),
+  productInfo: z.string().min(1),
+  saleCountry: z.string().min(1),
+  language: z.string().min(1),
+  platform: z.string().min(1),
+  themeColor: z.string().min(1),
+  customSettings: z.string().default(""),
   references: z.array(referenceImageSchema).min(1),
 });
 
@@ -196,6 +219,10 @@ function resolveApiSettings(model: ProductImageModelId) {
   };
 }
 
+function inferAssetKind(mimeType?: string) {
+  return mimeType?.startsWith("video/") ? "video" : "image";
+}
+
 async function resolveReferenceImageInput(
   image: z.infer<typeof referenceImageSchema>,
 ) {
@@ -233,6 +260,7 @@ export async function POST(request: Request) {
   try {
     const payload = requestSchema.parse(await request.json());
     const { apiKey, url, timeoutMs } = resolveApiSettings(payload.model);
+    const prompt = buildProductImagePrompt(payload as ProductImagePromptInput);
     const referenceImages = await Promise.all(
       payload.references.map((image) => resolveReferenceImageInput(image)),
     );
@@ -246,7 +274,7 @@ export async function POST(request: Request) {
       body: JSON.stringify(
         createGenerationRequestBody({
           model: payload.model,
-          prompt: payload.prompt,
+          prompt,
           images: referenceImages,
           aspectRatio: payload.aspectRatio,
         }),
@@ -304,11 +332,35 @@ export async function POST(request: Request) {
       throw new Error("生成图片写入 R2 失败。");
     }
 
+    const imageType =
+      PRODUCT_IMAGE_TYPE_MAP[payload.typeId as ProductImageTypeId];
+
+    const createdAsset = await createAssetRecord({
+      name: `${imageType.label}-${new Date().toISOString().slice(0, 19)}`,
+      kind: inferAssetKind(storedImage.contentType),
+      libraryType: "creative",
+      source: "ai_generated",
+      mimeType: storedImage.contentType,
+      r2Key: storedImage.key,
+      url: storedImage.url,
+      thumbnailUrl: storedImage.url,
+      tags: [imageType.label, "AI生成"],
+    });
+
+    if (payload.taskId) {
+      await attachAssetToProductImageSetTask({
+        taskId: payload.taskId,
+        assetId: createdAsset.id,
+        assetOrder: payload.countIndex,
+      });
+    }
+
     return NextResponse.json({
       image: {
         mimeType: storedImage.contentType,
         key: storedImage.key,
         url: storedImage.url,
+        assetId: createdAsset.id,
       },
       raw: responseBody,
     });

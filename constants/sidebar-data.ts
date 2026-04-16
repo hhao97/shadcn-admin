@@ -1,24 +1,20 @@
 import type { SidebarData } from "@/lib/types";
 import {
-  IconArrowsExchange,
   IconBrowserCheck,
-  IconChartBar,
   IconCreditCard,
   IconHelp,
-  IconLayoutDashboard,
   IconNotification,
   IconPalette,
-  IconReportMoney,
   IconSettings,
   IconTool,
   IconUserCog,
 } from "@tabler/icons-react";
 import {
   AudioWaveform,
+  Clock3,
   Command,
   GalleryVerticalEnd,
   Sparkles,
-  Images,
   Package2,
 } from "lucide-react";
 
@@ -72,22 +68,21 @@ export const sidebarData: SidebarData = {
     //     },
     //   ],
     // },
-    // {
-    //   title: "产品管理",
-    //   icon: Package2,
-    //   items: [
-    //     {
-    //       title: "产品列表",
-    //       url: "/product-management/products",
-    //       icon: Package2,
-    //     },
-    //     {
-    //       title: "素材库",
-    //       url: "/product-management/assets",
-    //       icon: Images,
-    //     },
-    //   ],
-    // },
+    {
+      title: "资产区",
+      items: [
+        {
+          title: "素材库",
+          url: "/product-management/assets",
+          icon: Package2,
+        },
+        {
+          title: "品牌基因",
+          url: "/product-management/brand-dna",
+          icon: IconPalette,
+        },
+      ],
+    },
     {
       title: "AI 创作区",
       icon: Sparkles,
@@ -96,6 +91,11 @@ export const sidebarData: SidebarData = {
           title: "商品套图",
           url: "/ai-creation/product-image-sets",
           icon: Sparkles,
+        },
+        {
+          title: "历史任务",
+          url: "/ai-creation/history-tasks",
+          icon: Clock3,
         },
       ],
     },
@@ -269,6 +269,11 @@ export const sidebarData: SidebarData = {
               title: "Notifications",
               url: "/settings/notifications",
               icon: IconNotification,
+            },
+            {
+              title: "Billing",
+              url: "/settings/billing",
+              icon: IconCreditCard,
             },
             {
               title: "Display",

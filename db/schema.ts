@@ -1,6 +1,9 @@
 import {
   boolean,
+  integer,
+  pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uuid,
@@ -56,3 +59,105 @@ export const verification = pgTable("verification", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+export const assetKindEnum = pgEnum("asset_kind", ["image", "video"]);
+export const assetLibraryTypeEnum = pgEnum("asset_library_type", [
+  "original",
+  "creative",
+]);
+export const assetSourceEnum = pgEnum("asset_source", [
+  "user_upload",
+  "ai_generated",
+]);
+
+export const asset = pgTable("asset", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: varchar("name", { length: 255 }).notNull(),
+  kind: assetKindEnum("kind").notNull(),
+  libraryType: assetLibraryTypeEnum("library_type").notNull(),
+  source: assetSourceEnum("source").notNull(),
+  mimeType: varchar("mime_type", { length: 255 }).notNull(),
+  size: integer("size"),
+  r2Key: text("r2_key").notNull().unique(),
+  url: text("url").notNull(),
+  thumbnailUrl: text("thumbnail_url"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const tag = pgTable("tag", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: varchar("name", { length: 64 }).notNull().unique(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const assetTag = pgTable(
+  "asset_tag",
+  {
+    assetId: uuid("asset_id")
+      .notNull()
+      .references(() => asset.id, { onDelete: "cascade" }),
+    tagId: uuid("tag_id")
+      .notNull()
+      .references(() => tag.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.assetId, table.tagId] }),
+  }),
+);
+
+export const brandGene = pgTable("brand_gene", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: varchar("name", { length: 255 }).notNull(),
+  themeToneId: varchar("theme_tone_id", { length: 64 }).notNull(),
+  themeColor: varchar("theme_color", { length: 32 }).notNull(),
+  fontStyleId: varchar("font_style_id", { length: 64 }).notNull(),
+  regionId: varchar("region_id", { length: 32 }).notNull(),
+  languageId: varchar("language_id", { length: 32 }).notNull(),
+  platformId: varchar("platform_id", { length: 64 }).notNull(),
+  customPrompt: text("custom_prompt").notNull().default(""),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const productImageTaskStatusEnum = pgEnum("product_image_task_status", [
+  "pending",
+  "generating",
+  "completed",
+]);
+
+export const productImageSetTask = pgTable("product_image_set_task", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  taskNo: varchar("task_no", { length: 8 }).notNull().unique(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  status: productImageTaskStatusEnum("status").notNull().default("pending"),
+  model: varchar("model", { length: 64 }).notNull(),
+  aspectRatio: varchar("aspect_ratio", { length: 8 }).notNull(),
+  productInfo: text("product_info").notNull(),
+  referenceCount: integer("reference_count").notNull().default(0),
+  totalCount: integer("total_count").notNull().default(0),
+  successCount: integer("success_count").notNull().default(0),
+  failureCount: integer("failure_count").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const productImageSetTaskAsset = pgTable(
+  "product_image_set_task_asset",
+  {
+    taskId: uuid("task_id")
+      .notNull()
+      .references(() => productImageSetTask.id, { onDelete: "cascade" }),
+    assetId: uuid("asset_id")
+      .notNull()
+      .references(() => asset.id, { onDelete: "cascade" }),
+    assetOrder: integer("asset_order").notNull().default(0),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.taskId, table.assetId] }),
+  }),
+);

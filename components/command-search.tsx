@@ -13,6 +13,7 @@ import {
   IconCreditCard,
   IconError404,
   IconHelp,
+  IconHistory,
   IconLayoutDashboard,
   IconLock,
   IconLockAccess,
@@ -184,10 +185,22 @@ const searchItems: SearchItem[] = [
     icon: IconNotification,
   },
   {
+    title: "Billing",
+    url: "/settings/billing",
+    group: "Settings",
+    icon: IconCreditCard,
+  },
+  {
     title: "Display",
     url: "/settings/display",
     group: "Settings",
     icon: IconBrowserCheck,
+  },
+  {
+    title: "History Tasks",
+    url: "/ai-creation/history-tasks",
+    group: "AI Creation",
+    icon: IconHistory,
   },
   { title: "Help Center", url: "/help-center", group: "Pages", icon: IconHelp },
   {
